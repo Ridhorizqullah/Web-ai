@@ -1,45 +1,48 @@
 import { GoogleGenAI, HarmBlockThreshold, HarmCategory } from "@google/genai";
-import Base64 from 'base64-js';
-import MarkdownIt from 'markdown-it';
-import { maybeShowApiKeyBanner } from './gemini-api-banner';
-import './style.css';
+import MarkdownIt from "markdown-it";
+import { maybeShowApiKeyBanner } from "./gemini-api-banner";
+import "./style.css";
 
-// 🔥🔥 FILL THIS OUT FIRST! 🔥🔥
-// Get your Gemini API key by:
-// - Selecting "Add Gemini API" in the "Firebase Studio" panel in the sidebar
-// - Or by visiting https://g.co/ai/idxGetGeminiKey
+// 🔥 Isi API Key kamu di sini 🔥
 let API_KEY = 'AIzaSyAKPDMX5r3tTVcuzAhDa0WbPd5bga3J690';
 
-let form = document.querySelector('form');
-let promptInput = document.querySelector('input[name="prompt"]');
-let output = document.querySelector('.output');
+maybeShowApiKeyBanner(API_KEY);
+
+const form = document.querySelector("#chat-form");
+const promptInput = document.querySelector("input[name='prompt']");
+const chatHistory = document.querySelector("#chat-history");
+
+const ai = new GoogleGenAI({ apiKey: API_KEY });
+const md = new MarkdownIt();
 
 form.onsubmit = async (ev) => {
   ev.preventDefault();
-  output.textContent = 'Generating...';
+
+  const prompt = promptInput.value.trim();
+  if (!prompt) return;
+
+  // Tampilkan pesan user
+  const userMsgEl = document.createElement("div");
+  userMsgEl.className = "chat-message user-message";
+  userMsgEl.innerHTML = md.render(prompt);
+  chatHistory.appendChild(userMsgEl);
+
+  // Clear input
+  promptInput.value = "";
+
+  // Tampilkan placeholder AI
+  const aiMsgEl = document.createElement("div");
+  aiMsgEl.className = "chat-message ai-message";
+  aiMsgEl.textContent = "Generating...";
+  chatHistory.appendChild(aiMsgEl);
+  chatHistory.scrollTop = chatHistory.scrollHeight;
 
   try {
-    // Load the image as a base64 string
-    let imageUrl = form.elements.namedItem('chosen-image').value;
-    let imageBase64 = await fetch(imageUrl)
-      .then(r => r.arrayBuffer())
-      .then(a => Base64.fromByteArray(new Uint8Array(a)));
+    // Konten untuk AI
+    const contents = [{ role: "user", parts: [{ text: prompt }] }];
 
-    // Assemble the prompt by combining the text with the chosen image
-    let contents = [
-      {
-        role: 'user',
-        parts: [
-          { inlineData: { mimeType: 'image/jpeg', data: imageBase64 } },
-          { text: promptInput.value }
-        ]
-      }
-    ];
-
-    // Call the multimodal model, and get a stream of results
-    const ai = new GoogleGenAI({ apiKey: API_KEY });
     const stream = await ai.models.generateContentStream({
-      model: "gemini-pro",
+      model: "gemini-2.0-flash",
       contents,
       safetySettings: [
         {
@@ -49,17 +52,16 @@ form.onsubmit = async (ev) => {
       ],
     });
 
-    // Read from the stream and interpret the output as markdown
     let buffer = [];
-    let md = new MarkdownIt();
     for await (let response of stream) {
-      buffer.push(response.text);
-      output.innerHTML = md.render(buffer.join(''));
+      if (response.text) {
+        buffer.push(response.text);
+        aiMsgEl.innerHTML = md.render(buffer.join(""));
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+      }
     }
-  } catch (e) {
-    output.innerHTML += '<hr>' + e;
+
+  } catch (err) {
+    aiMsgEl.innerHTML = "<span style='color:red;'>Error: " + err + "</span>";
   }
 };
-
-// You can delete this once you've filled out an API key
-maybeShowApiKeyBanner(API_KEY);

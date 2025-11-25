@@ -4,23 +4,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baking with the Gemini API</title>
+  <title>AI KU</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <main>
-    <h1>Baking with the Gemini API</h1>
-    <div id="chat-history"></div>
-    <form>
+    <h1>Chat with Gemini</h1>
+    <div id="chat-history" class="chat-history"></div>
+    <form id="chat-form">
       <div class="prompt-box">
-        <label>
-          <input name="prompt" placeholder="Enter instructions here" type="text"
-            value="">
-        </label>
-        <button type="submit">Go</button>
+        <input name="prompt" placeholder="Enter your message here" type="text" value="">
+        <button type="submit">Send</button>
       </div>
     </form>
-    <p class="output">(Results will appear here)</p>
   </main>
 
   <script type="module" src="/main.js"></script>
