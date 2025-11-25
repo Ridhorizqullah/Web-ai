@@ -8,7 +8,7 @@ import './style.css';
 // Get your Gemini API key by:
 // - Selecting "Add Gemini API" in the "Firebase Studio" panel in the sidebar
 // - Or by visiting https://g.co/ai/idxGetGeminiKey
-let API_KEY = 'TODO';
+let API_KEY = 'AIzaSyAKPDMX5r3tTVcuzAhDa0WbPd5bga3J690';
 
 let form = document.querySelector('form');
 let promptInput = document.querySelector('input[name="prompt"]');
@@ -39,7 +39,7 @@ form.onsubmit = async (ev) => {
     // Call the multimodal model, and get a stream of results
     const ai = new GoogleGenAI({ apiKey: API_KEY });
     const stream = await ai.models.generateContentStream({
-      model: "gemini-2.0-flash",
+      model: "gemini-pro",
       contents,
       safetySettings: [
         {
